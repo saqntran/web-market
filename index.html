@@ -67,6 +67,10 @@ tailwind.config = {
       <!-- User Menu -->
       <div class="flex items-center gap-2 md:gap-3">
         <div id="userMenu"></div>
+        <a href="/chat" class="bg-secondary text-white px-3 md:px-4 py-2 border-4 border-black font-headline font-bold uppercase text-xs md:text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none hover:bg-primary transition-all">
+          <span class="material-symbols-outlined inline-block align-middle text-base md:text-lg">chat</span>
+          <span class="hidden md:inline ml-1">Chat</span>
+        </a>
         <a href="/cart" id="cartBtn" class="bg-accent text-white px-3 md:px-4 py-2 border-4 border-black font-headline font-bold uppercase text-xs md:text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none hover:bg-primary transition-all">
           <span class="material-symbols-outlined inline-block align-middle text-base md:text-lg">shopping_cart</span>
           <span id="cartCount" class="inline-block align-middle ml-1">0</span>
@@ -376,9 +380,13 @@ async function loadProducts() {
             <span class="font-headline font-black text-2xl text-primary">${parseInt(product.price).toLocaleString('vi-VN')}</span>
             <span class="font-bold text-sm">VNĐ</span>
           </div>
-          <button onclick="handleAddToCart('${product.id}')" class="w-full bg-black text-white py-3 border-4 border-black font-headline font-bold uppercase text-sm hover:bg-primary active:translate-x-[2px] active:translate-y-[2px] transition-all">
+          <button onclick="handleAddToCart('${product.id}')" class="w-full bg-black text-white py-3 border-4 border-black font-headline font-bold uppercase text-sm hover:bg-primary active:translate-x-[2px] active:translate-y-[2px] transition-all mb-2">
             <span class="material-symbols-outlined text-sm inline-block align-middle">add_shopping_cart</span>
             <span class="inline-block align-middle ml-1">Thêm Vào Giỏ</span>
+          </button>
+          <button onclick="chatWithSeller('${product.sellerId}', '${product.id}')" class="w-full bg-secondary text-white py-3 border-4 border-black font-headline font-bold uppercase text-sm hover:bg-primary active:translate-x-[2px] active:translate-y-[2px] transition-all">
+            <span class="material-symbols-outlined text-sm inline-block align-middle">chat</span>
+            <span class="inline-block align-middle ml-1">Chat Người Bán</span>
           </button>
         </div>
       </div>
@@ -415,6 +423,15 @@ async function handleAddToCart(productId) {
   } else {
     alert(result.error || 'Không thể thêm vào giỏ hàng!');
   }
+}
+
+function chatWithSeller(sellerId, productId) {
+  if (!isLoggedIn()) {
+    alert('Vui lòng đăng nhập để chat!');
+    window.location.href = '/login';
+    return;
+  }
+  window.location.href = `/chat?seller=${sellerId}&product=${productId}`;
 }
 
 function filterCategory(category) {

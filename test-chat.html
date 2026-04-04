@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<title>Test Chat</title>
+<script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+</head>
+<body>
+<h1>Test Chat Connection</h1>
+<div id="status">Connecting...</div>
+<div id="log"></div>
+
+<script>
+function log(msg) {
+  const div = document.getElementById('log');
+  div.innerHTML += `<p>${new Date().toLocaleTimeString()}: ${msg}</p>`;
+}
+
+// Test socket connection
+const socket = io('http://localhost:3000');
+
+socket.on('connect', () => {
+  document.getElementById('status').textContent = '✅ Connected!';
+  document.getElementById('status').style.color = 'green';
+  log('Socket connected: ' + socket.id);
+});
+
+socket.on('disconnect', () => {
+  document.getElementById('status').textContent = '❌ Disconnected';
+  document.getElementById('status').style.color = 'red';
+  log('Socket disconnected');
+});
+
+socket.on('connect_error', (error) => {
+  document.getElementById('status').textContent = '❌ Connection Error';
+  document.getElementById('status').style.color = 'red';
+  log('Connection error: ' + error.message);
+});
+
+// Test API
+async function testAPI() {
+  try {
+    const response = await fetch('http://localhost:3000/api/stats');
+    const data = await response.json();
+    log('API working: ' + JSON.stringify(data));
+  } catch (error) {
+    log('API error: ' + error.message);
+  }
+}
+
+setTimeout(testAPI, 1000);
+</script>
+</body>
+</html>
