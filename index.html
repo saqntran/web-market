@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html class="light" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Neobrutal Market | Mua Bán Đỉnh Cao</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        surface: "#f2fbd7",
+        primary: "#a400a4",
+        secondary: "#080cff",
+        background: "#f2fbd7",
+        accent: "#ff6b35"
+      },
+      borderRadius: {
+        none: "0px",
+        DEFAULT: "0px"
+      },
+      fontFamily: {
+        headline: ["Poppins", "sans-serif"],
+        body: ["Inter", "sans-serif"]
+      }
+    }
+  }
+}
+</script>
+<style>
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="bg-background font-body">
+<script src="api.js"></script>
+
+<!-- Header -->
+<header class="sticky top-0 w-full z-50 bg-white border-b-4 border-black shadow-[0px_6px_0px_0px_rgba(0,0,0,1)]">
+  <div class="max-w-7xl mx-auto px-4 py-4">
+    <div class="flex justify-between items-center">
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-primary border-4 border-black flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings: 'FILL' 1;">storefront</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black uppercase italic font-headline leading-none">Neobrutal</h1>
+          <p class="text-xs font-bold uppercase tracking-wider">Market</p>
+        </div>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="hidden md:flex flex-1 max-w-xl mx-8">
+        <input type="text" id="searchInput" placeholder="TÌM KIẾM SẢN PHẨM..." class="flex-1 border-4 border-black p-3 font-bold uppercase text-sm focus:outline-none focus:border-primary"/>
+        <button class="bg-secondary text-white px-6 border-4 border-l-0 border-black font-headline font-bold uppercase hover:bg-primary transition-colors">
+          <span class="material-symbols-outlined">search</span>
+        </button>
+      </div>
+
+      <!-- User Menu -->
+      <div class="flex items-center gap-2 md:gap-3">
+        <div id="userMenu"></div>
+        <a href="/cart" id="cartBtn" class="bg-accent text-white px-3 md:px-4 py-2 border-4 border-black font-headline font-bold uppercase text-xs md:text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none hover:bg-primary transition-all">
+          <span class="material-symbols-outlined inline-block align-middle text-base md:text-lg">shopping_cart</span>
+          <span id="cartCount" class="inline-block align-middle ml-1">0</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Search -->
+    <div class="md:hidden mt-4">
+      <input type="text" placeholder="TÌM KIẾM..." class="w-full border-4 border-black p-3 font-bold uppercase text-sm focus:outline-none focus:border-primary"/>
+    </div>
+  </div>
+</header>
+
+<!-- Hero Banner -->
+<section class="bg-gradient-to-br from-primary to-secondary py-12 md:py-16 px-4 border-b-4 border-black relative overflow-hidden">
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="max-w-2xl">
+      <div class="inline-block bg-accent text-white px-3 md:px-4 py-2 border-4 border-black font-headline font-bold uppercase text-xs md:text-sm mb-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        🔥 Siêu Hot
+      </div>
+      <h2 class="text-4xl md:text-7xl font-black uppercase font-headline text-white leading-none mb-4 md:mb-6 drop-shadow-[4px_4px_0px_rgba(0,0,0,1)]">
+        MUA BÁN<br/>KHÔNG GIỚI HẠN
+      </h2>
+      <p class="text-base md:text-xl text-white font-bold mb-6 md:mb-8 drop-shadow-[2px_2px_0px_rgba(0,0,0,0.5)]">
+        Nền tảng marketplace phong cách Neobrutal đầu tiên tại Việt Nam. Mọi người đều có thể bán hàng!
+      </p>
+      <div class="flex flex-col sm:flex-row flex-wrap gap-4">
+        <a href="/register" class="text-center bg-white text-black px-6 md:px-8 py-3 md:py-4 border-4 border-black font-headline font-bold uppercase text-sm md:text-base shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+          Bắt Đầu Bán Hàng
+        </a>
+        <button onclick="document.getElementById('productSection').scrollIntoView({behavior: 'smooth'})" class="bg-black text-white px-6 md:px-8 py-3 md:py-4 border-4 border-black font-headline font-bold uppercase text-sm md:text-base shadow-[6px_6px_0px_0px_rgba(255,255,255,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+          Khám Phá Ngay
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Decorative Elements -->
+  <div class="absolute top-10 right-10 w-24 md:w-32 h-24 md:h-32 bg-accent border-4 border-black rotate-12 opacity-20"></div>
+  <div class="absolute bottom-10 right-32 w-16 md:w-24 h-16 md:h-24 bg-white border-4 border-black -rotate-12 opacity-20"></div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-8 bg-white border-b-4 border-black">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="text-center p-4 border-4 border-black bg-surface">
+        <div class="text-4xl font-black font-headline text-primary" id="totalProducts">0</div>
+        <div class="text-sm font-bold uppercase mt-1">Sản Phẩm</div>
+      </div>
+      <div class="text-center p-4 border-4 border-black bg-surface">
+        <div class="text-4xl font-black font-headline text-secondary" id="totalSellers">0</div>
+        <div class="text-sm font-bold uppercase mt-1">Người Bán</div>
+      </div>
+      <div class="text-center p-4 border-4 border-black bg-surface">
+        <div class="text-4xl font-black font-headline text-accent">24/7</div>
+        <div class="text-sm font-bold uppercase mt-1">Hoạt Động</div>
+      </div>
+      <div class="text-center p-4 border-4 border-black bg-surface">
+        <div class="text-4xl font-black font-headline text-primary">100%</div>
+        <div class="text-sm font-bold uppercase mt-1">Miễn Phí</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Category Filter -->
+<section class="py-6 bg-surface border-b-4 border-black sticky top-[88px] z-40">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex items-center gap-3 overflow-x-auto no-scrollbar">
+      <span class="font-bold uppercase text-sm whitespace-nowrap">Danh Mục:</span>
+      <button onclick="filterCategory('all')" class="category-btn px-4 py-2 border-4 border-black bg-white font-bold uppercase text-sm whitespace-nowrap hover:bg-primary hover:text-white transition-colors">
+        Tất Cả
+      </button>
+      <button onclick="filterCategory('electronics')" class="category-btn px-4 py-2 border-4 border-black bg-white font-bold uppercase text-sm whitespace-nowrap hover:bg-primary hover:text-white transition-colors">
+        Điện Tử
+      </button>
+      <button onclick="filterCategory('fashion')" class="category-btn px-4 py-2 border-4 border-black bg-white font-bold uppercase text-sm whitespace-nowrap hover:bg-primary hover:text-white transition-colors">
+        Thời Trang
+      </button>
+      <button onclick="filterCategory('home')" class="category-btn px-4 py-2 border-4 border-black bg-white font-bold uppercase text-sm whitespace-nowrap hover:bg-primary hover:text-white transition-colors">
+        Gia Dụng
+      </button>
+      <button onclick="filterCategory('other')" class="category-btn px-4 py-2 border-4 border-black bg-white font-bold uppercase text-sm whitespace-nowrap hover:bg-primary hover:text-white transition-colors">
+        Khác
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Products Section -->
+<section id="productSection" class="py-12 px-4 bg-background">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex justify-between items-end mb-8">
+      <div>
+        <h3 class="text-4xl font-black font-headline uppercase border-l-8 border-primary pl-4">
+          Sản Phẩm Mới Nhất
+        </h3>
+        <p class="text-sm font-medium mt-2 pl-4">Cập nhật liên tục từ người bán</p>
+      </div>
+      <select id="sortSelect" class="border-4 border-black p-2 font-bold uppercase text-sm bg-white focus:outline-none focus:border-primary">
+        <option value="newest">Mới Nhất</option>
+        <option value="price-low">Giá Thấp</option>
+        <option value="price-high">Giá Cao</option>
+      </select>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <!-- Products loaded here -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-20">
+      <div class="inline-block bg-white border-4 border-black p-12 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        <span class="material-symbols-outlined text-6xl text-gray-300 mb-4">inventory_2</span>
+        <h3 class="text-2xl font-black font-headline uppercase mb-2">Chưa Có Sản Phẩm</h3>
+        <p class="font-medium mb-6">Hãy là người đầu tiên đăng bán!</p>
+        <a href="register.html" class="inline-block bg-primary text-white px-6 py-3 border-4 border-black font-headline font-bold uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          Đăng Ký Ngay
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section - Hidden for sellers -->
+<section id="ctaSection" class="py-12 md:py-16 px-4 bg-secondary border-y-4 border-black">
+  <div class="max-w-4xl mx-auto text-center">
+    <h2 class="text-3xl md:text-6xl font-black font-headline uppercase text-white mb-4 md:mb-6 drop-shadow-[4px_4px_0px_rgba(0,0,0,1)]">
+      Bạn Muốn Bán Hàng?
+    </h2>
+    <p class="text-lg md:text-xl text-white font-bold mb-6 md:mb-8 drop-shadow-[2px_2px_0px_rgba(0,0,0,0.5)]">
+      Đăng ký tài khoản người bán MIỄN PHÍ và bắt đầu kinh doanh ngay hôm nay!
+    </p>
+    <div class="flex flex-col sm:flex-row flex-wrap justify-center gap-4">
+      <a href="/register" class="bg-white text-black px-6 md:px-8 py-3 md:py-4 border-4 border-black font-headline font-bold uppercase text-sm md:text-base shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+        Đăng Ký Người Bán
+      </a>
+      <a href="/login" class="bg-accent text-white px-6 md:px-8 py-3 md:py-4 border-4 border-black font-headline font-bold uppercase text-sm md:text-base shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+        Đã Có Tài Khoản
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-black text-white py-12 px-4 border-t-4 border-black">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+      <!-- Brand -->
+      <div>
+        <h3 class="text-2xl font-black font-headline uppercase mb-4 text-primary">Neobrutal Market</h3>
+        <p class="font-medium text-sm">Nền tảng mua bán với phong cách độc đáo. Không bo góc, chỉ có chất lượng!</p>
+      </div>
+
+      <!-- Links -->
+      <div>
+        <h4 class="font-headline font-bold uppercase mb-4 text-accent">Mua Sắm</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="hover:text-primary transition-colors">Sản Phẩm Mới</a></li>
+          <li><a href="#" class="hover:text-primary transition-colors">Bán Chạy</a></li>
+          <li><a href="#" class="hover:text-primary transition-colors">Khuyến Mãi</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-headline font-bold uppercase mb-4 text-accent">Người Bán</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="register.html" class="hover:text-primary transition-colors">Đăng Ký Bán</a></li>
+          <li><a href="seller-dashboard.html" class="hover:text-primary transition-colors">Dashboard</a></li>
+          <li><a href="#" class="hover:text-primary transition-colors">Hướng Dẫn</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-headline font-bold uppercase mb-4 text-accent">Hỗ Trợ</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="hover:text-primary transition-colors">Liên Hệ</a></li>
+          <li><a href="#" class="hover:text-primary transition-colors">FAQ</a></li>
+          <li><a href="#" class="hover:text-primary transition-colors">Chính Sách</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Social -->
+    <div class="flex justify-center gap-4 mb-8">
+      <div class="w-12 h-12 bg-white border-4 border-white flex items-center justify-center cursor-pointer hover:bg-primary hover:border-primary transition-colors">
+        <span class="material-symbols-outlined text-black">share</span>
+      </div>
+      <div class="w-12 h-12 bg-white border-4 border-white flex items-center justify-center cursor-pointer hover:bg-primary hover:border-primary transition-colors">
+        <span class="material-symbols-outlined text-black">mail</span>
+      </div>
+      <div class="w-12 h-12 bg-white border-4 border-white flex items-center justify-center cursor-pointer hover:bg-primary hover:border-primary transition-colors">
+        <span class="material-symbols-outlined text-black">chat</span>
+      </div>
+    </div>
+
+    <!-- Copyright -->
+    <div class="text-center pt-8 border-t-4 border-white">
+      <p class="font-headline font-bold uppercase text-xs tracking-widest">
+        © 2024 NEOBRUTAL MARKET - NO CURVES, JUST VIBES
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+let currentFilter = 'all';
+let currentSort = 'newest';
+
+// Update user menu
+async function updateUserMenu() {
+  const userMenu = document.getElementById('userMenu');
+  const user = await getCurrentUser();
+  
+  // Hide CTA section for sellers
+  const ctaSection = document.getElementById('ctaSection');
+  if (user && user.userType === 'seller' && ctaSection) {
+    ctaSection.style.display = 'none';
+  }
+  
+  if (user) {
+    userMenu.innerHTML = `
+      <div class="flex items-center gap-2">
+        <span class="hidden lg:inline-block font-bold text-xs md:text-sm">Xin chào, ${user.name}!</span>
+        ${user.userType === 'seller' ? `
+          <a href="/seller-dashboard" class="bg-secondary text-white px-3 md:px-4 py-2 border-4 border-black font-headline font-bold uppercase text-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none hover:bg-primary transition-all">
+            <span class="material-symbols-outlined text-sm md:inline">dashboard</span>
+            <span class="hidden md:inline ml-1">Dashboard</span>
+          </a>
+        ` : ''}
+        <button onclick="window.doLogout()" class="bg-black text-white px-3 md:px-4 py-2 border-4 border-black font-headline font-bold uppercase text-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+          <span class="material-symbols-outlined text-sm md:inline">logout</span>
+          <span class="hidden md:inline ml-1">Thoát</span>
+        </button>
+      </div>
+    `;
+  } else {
+    userMenu.innerHTML = `
+      <div class="flex gap-2">
+        <a href="/login" class="bg-black text-white px-3 md:px-4 py-2 border-4 border-black font-headline font-bold uppercase text-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+          Đăng Nhập
+        </a>
+        <a href="/register" class="hidden sm:block bg-primary text-white px-3 md:px-4 py-2 border-4 border-black font-headline font-bold uppercase text-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+          Đăng Ký
+        </a>
+      </div>
+    `;
+  }
+}
+
+// Load and display products
+async function loadProducts() {
+  let products = await getProducts();
+  
+  // Update stats
+  const stats = await getStats();
+  document.getElementById('totalProducts').textContent = stats.totalProducts;
+  document.getElementById('totalSellers').textContent = stats.totalSellers;
+  
+  // Filter
+  if (currentFilter !== 'all') {
+    products = products.filter(p => p.category === currentFilter);
+  }
+  
+  // Sort
+  if (currentSort === 'price-low') {
+    products.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
+  } else if (currentSort === 'price-high') {
+    products.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
+  } else {
+    products.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+  
+  const container = document.getElementById('productGrid');
+  const emptyState = document.getElementById('emptyState');
+  
+  if (products.length === 0) {
+    container.classList.add('hidden');
+    emptyState.classList.remove('hidden');
+    return;
+  }
+  
+  container.classList.remove('hidden');
+  emptyState.classList.add('hidden');
+  
+  const colors = ['#080cff', '#a400a4', '#ff6b35', '#2a311a'];
+  const bgColors = ['#e2edc4', '#d5e2b5', '#ebf5cf', '#ccceff'];
+  
+  container.innerHTML = products.map((product, index) => `
+    <div class="bg-white border-4 border-black shadow-[6px_6px_0px_0px_${colors[index % colors.length]}] flex flex-col hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0px_0px_${colors[index % colors.length]}] transition-all">
+      <div class="aspect-square border-b-4 border-black relative bg-[${bgColors[index % bgColors.length]}] overflow-hidden">
+        <img class="w-full h-full object-cover hover:scale-110 transition-transform duration-300" src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/400x400/e2edc4/000000?text=NO+IMAGE'"/>
+        ${product.category ? `
+          <div class="absolute top-2 right-2 bg-black text-white px-2 py-1 border-2 border-white text-xs font-bold uppercase">
+            ${getCategoryName(product.category)}
+          </div>
+        ` : ''}
+      </div>
+      <div class="p-4 flex flex-col flex-grow">
+        <h3 class="font-headline font-bold text-lg leading-tight mb-2 uppercase line-clamp-2">${product.name}</h3>
+        <p class="text-xs text-gray-600 mb-3 line-clamp-2">${product.description || 'Không có mô tả'}</p>
+        <div class="mt-auto">
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="font-headline font-black text-2xl text-primary">${parseInt(product.price).toLocaleString('vi-VN')}</span>
+            <span class="font-bold text-sm">VNĐ</span>
+          </div>
+          <button onclick="handleAddToCart('${product.id}')" class="w-full bg-black text-white py-3 border-4 border-black font-headline font-bold uppercase text-sm hover:bg-primary active:translate-x-[2px] active:translate-y-[2px] transition-all">
+            <span class="material-symbols-outlined text-sm inline-block align-middle">add_shopping_cart</span>
+            <span class="inline-block align-middle ml-1">Thêm Vào Giỏ</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getCategoryName(category) {
+  const names = {
+    'electronics': 'Điện Tử',
+    'fashion': 'Thời Trang',
+    'home': 'Gia Dụng',
+    'other': 'Khác'
+  };
+  return names[category] || 'Khác';
+}
+
+async function handleAddToCart(productId) {
+  if (!isLoggedIn()) {
+    alert('Vui lòng đăng nhập để thêm vào giỏ hàng!');
+    window.location.href = '/login';
+    return;
+  }
+  
+  const result = await addToCart(productId);
+  
+  if (result.success) {
+    // Show notification
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-24 right-4 bg-primary text-white px-6 py-4 border-4 border-black font-bold uppercase shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] z-50 animate-bounce';
+    notification.textContent = '✓ Đã thêm vào giỏ!';
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 2000);
+  } else {
+    alert(result.error || 'Không thể thêm vào giỏ hàng!');
+  }
+}
+
+function filterCategory(category) {
+  currentFilter = category;
+  loadProducts();
+  
+  // Update active button
+  document.querySelectorAll('.category-btn').forEach(btn => {
+    btn.classList.remove('bg-primary', 'text-white');
+    btn.classList.add('bg-white');
+  });
+  event.target.classList.add('bg-primary', 'text-white');
+  event.target.classList.remove('bg-white');
+}
+
+// Sort handler
+document.getElementById('sortSelect').addEventListener('change', function() {
+  currentSort = this.value;
+  loadProducts();
+});
+
+// Search handler
+let searchTimeout;
+document.getElementById('searchInput').addEventListener('input', function() {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    loadProducts();
+  }, 300);
+});
+
+// Initialize
+(async function init() {
+  await updateUserMenu();
+  await updateCartCount();
+  await loadProducts();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html class="light" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Đăng Nhập | Neobrutal Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        surface: "#f2fbd7",
+        primary: "#a400a4",
+        secondary: "#080cff",
+        background: "#f2fbd7"
+      },
+      borderRadius: {
+        none: "0px",
+        DEFAULT: "0px"
+      },
+      fontFamily: {
+        headline: ["Poppins", "sans-serif"],
+        body: ["Inter", "sans-serif"]
+      }
+    }
+  }
+}
+</script>
+</head>
+<body class="bg-background font-body min-h-screen flex items-center justify-center p-4">
+<div class="w-full max-w-md">
+<div class="bg-white border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-8">
+<h1 class="text-4xl font-black font-headline uppercase mb-2 text-center">Đăng Nhập</h1>
+<p class="text-center mb-8 font-medium">Chào mừng trở lại!</p>
+
+<form id="loginForm" class="space-y-6">
+<div>
+<label class="block font-bold mb-2 uppercase text-sm">Email</label>
+<input type="email" id="email" required class="w-full border-4 border-black p-3 font-medium focus:outline-none focus:border-primary"/>
+</div>
+
+<div>
+<label class="block font-bold mb-2 uppercase text-sm">Mật khẩu</label>
+<input type="password" id="password" required class="w-full border-4 border-black p-3 font-medium focus:outline-none focus:border-primary"/>
+</div>
+
+<button type="submit" class="w-full bg-primary text-white py-4 border-4 border-black font-headline font-bold uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all">
+Đăng Nhập
+</button>
+</form>
+
+<div class="mt-6 text-center">
+<p class="font-medium">Chưa có tài khoản? <a href="register.html" class="text-primary font-bold underline">Đăng ký ngay</a></p>
+</div>
+</div>
+</div>
+
+<script src="api.js"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  
+  const submitBtn = this.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'ĐANG ĐĂNG NHẬP...';
+  
+  const result = await login(email, password);
+  
+  if (result.success) {
+    window.location.href = '/';
+  } else {
+    alert(result.error || 'Email hoặc mật khẩu không đúng!');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'ĐĂNG NHẬP';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html class="light" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dashboard Người Bán | Neobrutal Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        surface: "#f2fbd7",
+        primary: "#a400a4",
+        secondary: "#080cff",
+        background: "#f2fbd7"
+      },
+      borderRadius: {
+        none: "0px",
+        DEFAULT: "0px"
+      },
+      fontFamily: {
+        headline: ["Poppins", "sans-serif"],
+        body: ["Inter", "sans-serif"]
+      }
+    }
+  }
+}
+</script>
+</head>
+<body class="bg-background font-body">
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 py-4 bg-[#f2fbd7] border-b-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+<div class="flex items-center gap-2">
+<a href="index.html" class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">storefront</span>
+<h1 class="text-2xl font-black uppercase italic font-headline">Dashboard</h1>
+</a>
+</div>
+<button onclick="window.doLogout()" class="bg-black text-white px-4 py-2 border-4 border-black font-headline font-bold uppercase shadow-[4px_4px_0px_0px_rgba(164,0,164,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+Đăng Xuất
+</button>
+</header>
+
+<main class="pt-24 pb-12 px-4 max-w-6xl mx-auto">
+<!-- Add Product Section -->
+<section class="mb-12">
+<div class="bg-white border-4 border-black shadow-[8px_8px_0px_0px_rgba(8,12,255,1)] p-8">
+<h2 class="text-3xl font-black font-headline uppercase mb-6 border-l-8 border-primary pl-4">Thêm Sản Phẩm Mới</h2>
+<form id="addProductForm" class="space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div>
+<label class="block font-bold mb-2 uppercase text-sm">Tên sản phẩm</label>
+<input type="text" id="productName" required class="w-full border-4 border-black p-3 font-medium focus:outline-none focus:border-primary"/>
+</div>
+<div>
+<label class="block font-bold mb-2 uppercase text-sm">Giá (VNĐ)</label>
+<input type="number" id="productPrice" required class="w-full border-4 border-black p-3 font-medium focus:outline-none focus:border-primary"/>
+</div>
+</div>
+
+<div>
+<label class="block font-bold mb-2 uppercase text-sm">URL Hình ảnh</label>
+<input type="url" id="productImage" required placeholder="https://example.com/image.jpg" class="w-full border-4 border-black p-3 font-medium focus:outline-none focus:border-primary"/>
+</div>
+
+<div>
+<label class="block font-bold mb-2 uppercase text-sm">Danh mục</label>
+<select id="productCategory" class="w-full border-4 border-black p-3 font-bold focus:outline-none focus:border-primary">
+<option value="electronics">Điện Tử</option>
+<option value="fashion">Thời Trang</option>
+<option value="home">Gia Dụng</option>
+<option value="other">Khác</option>
+</select>
+</div>
+
+<div>
+<label class="block font-bold mb-2 uppercase text-sm">Mô tả</label>
+<textarea id="productDescription" rows="3" class="w-full border-4 border-black p-3 font-medium focus:outline-none focus:border-primary"></textarea>
+</div>
+
+<button type="submit" class="bg-primary text-white px-8 py-4 border-4 border-black font-headline font-bold uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all">
+<span class="material-symbols-outlined inline-block align-middle mr-2">add_circle</span>
+Thêm Sản Phẩm
+</button>
+</form>
+</div>
+</section>
+
+<!-- My Products Section -->
+<section>
+<h2 class="text-3xl font-black font-headline uppercase mb-6 border-l-8 border-secondary pl-4">Sản Phẩm Của Tôi</h2>
+<div id="myProducts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Products will be loaded here -->
+</div>
+</section>
+</main>
+
+<script src="api.js"></script>
+<script>
+// Check if user is seller
+(async function() {
+  const currentUser = await getCurrentUser();
+  if (!currentUser || currentUser.userType !== 'seller') {
+    alert('Bạn cần đăng nhập với tài khoản người bán!');
+    window.location.href = '/login';
+    return;
+  }
+
+  // Logout handler is already defined in api.js
+
+  // Add product form
+  document.getElementById('addProductForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const product = {
+      name: document.getElementById('productName').value,
+      price: document.getElementById('productPrice').value,
+      image: document.getElementById('productImage').value,
+      category: document.getElementById('productCategory').value,
+      description: document.getElementById('productDescription').value
+    };
+    
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="material-symbols-outlined inline-block align-middle mr-2">hourglass_empty</span>ĐANG THÊM...';
+    
+    const result = await addProduct(product);
+    
+    if (result.success) {
+      alert('Thêm sản phẩm thành công!');
+      this.reset();
+      await loadMyProducts();
+    } else {
+      alert(result.error || 'Thêm sản phẩm thất bại!');
+    }
+    
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<span class="material-symbols-outlined inline-block align-middle mr-2">add_circle</span>Thêm Sản Phẩm';
+  });
+
+  // Load seller's products
+  async function loadMyProducts() {
+    const products = await getMyProducts();
+    const container = document.getElementById('myProducts');
+    
+    if (products.length === 0) {
+      container.innerHTML = '<p class="col-span-full text-center py-12 font-medium text-lg">Bạn chưa có sản phẩm nào</p>';
+      return;
+    }
+    
+    container.innerHTML = products.map(product => `
+      <div class="bg-white border-4 border-black shadow-[6px_6px_0px_0px_rgba(164,0,164,1)]">
+        <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover border-b-4 border-black" onerror="this.src='https://via.placeholder.com/400x300/e2edc4/000000?text=NO+IMAGE'"/>
+        <div class="p-4">
+          <h3 class="font-headline font-bold text-xl uppercase mb-2">${product.name}</h3>
+          <p class="text-secondary font-bold text-lg mb-3">${parseInt(product.price).toLocaleString('vi-VN')} VNĐ</p>
+          <p class="text-sm mb-4 line-clamp-2">${product.description || ''}</p>
+          <button onclick="deleteProduct('${product.id}')" class="w-full bg-black text-white py-2 border-2 border-black font-headline font-bold uppercase text-xs hover:bg-red-600 transition-colors">
+            Xóa
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.deleteProduct = async function(id) {
+    if (confirm('Bạn có chắc muốn xóa sản phẩm này?')) {
+      const result = await removeProduct(id);
+      if (result.success) {
+        await loadMyProducts();
+      } else {
+        alert(result.error || 'Xóa sản phẩm thất bại!');
+      }
+    }
+  };
+
+  await loadMyProducts();
+})();
+</script>
+</body>
+</html>

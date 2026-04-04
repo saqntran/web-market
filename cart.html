@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html class="light" lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Giỏ Hàng | Neobrutal Market</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        surface: "#f2fbd7",
+        primary: "#a400a4",
+        secondary: "#080cff",
+        background: "#f2fbd7",
+        accent: "#ff6b35"
+      },
+      borderRadius: {
+        none: "0px",
+        DEFAULT: "0px"
+      },
+      fontFamily: {
+        headline: ["Poppins", "sans-serif"],
+        body: ["Inter", "sans-serif"]
+      }
+    }
+  }
+}
+</script>
+<style>
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+</style>
+</head>
+<body class="bg-background font-body min-h-screen">
+<script src="api.js"></script>
+
+<!-- Header -->
+<header class="sticky top-0 w-full z-50 bg-white border-b-4 border-black shadow-[0px_6px_0px_0px_rgba(0,0,0,1)]">
+  <div class="max-w-7xl mx-auto px-4 py-4">
+    <div class="flex justify-between items-center">
+      <a href="/" class="flex items-center gap-3">
+        <div class="w-10 h-10 md:w-12 md:h-12 bg-primary border-4 border-black flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-2xl md:text-3xl" style="font-variation-settings: 'FILL' 1;">storefront</span>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black uppercase italic font-headline leading-none">Neobrutal</h1>
+          <p class="text-xs font-bold uppercase tracking-wider">Market</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 md:gap-3">
+        <a href="/" class="bg-black text-white px-3 md:px-4 py-2 border-4 border-black font-headline font-bold uppercase text-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+          <span class="material-symbols-outlined text-sm md:inline">home</span>
+          <span class="hidden md:inline ml-1">Trang Chủ</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="max-w-7xl mx-auto px-4 py-8 md:py-12">
+  <div class="mb-8">
+    <h1 class="text-3xl md:text-5xl font-black font-headline uppercase border-l-8 border-primary pl-4 mb-2">
+      Giỏ Hàng Của Bạn
+    </h1>
+    <p class="text-sm md:text-base font-medium pl-4">Kiểm tra và thanh toán đơn hàng</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+    <!-- Cart Items -->
+    <div class="lg:col-span-2">
+      <div id="cartItems" class="space-y-4">
+        <!-- Cart items will be loaded here -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyCart" class="hidden bg-white border-4 border-black p-8 md:p-12 text-center shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        <span class="material-symbols-outlined text-6xl md:text-8xl text-gray-300 mb-4">shopping_cart</span>
+        <h2 class="text-2xl md:text-3xl font-black font-headline uppercase mb-4">Giỏ Hàng Trống</h2>
+        <p class="font-medium mb-6 text-sm md:text-base">Hãy thêm sản phẩm vào giỏ hàng để tiếp tục mua sắm!</p>
+        <a href="/" class="inline-block bg-primary text-white px-6 md:px-8 py-3 md:py-4 border-4 border-black font-headline font-bold uppercase text-sm md:text-base shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+          Khám Phá Sản Phẩm
+        </a>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="lg:col-span-1">
+      <div id="orderSummary" class="bg-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_0px_rgba(8,12,255,1)] sticky top-24">
+        <h2 class="text-2xl md:text-3xl font-black font-headline uppercase mb-6 border-b-4 border-black pb-4">
+          Tổng Đơn Hàng
+        </h2>
+
+        <div class="space-y-4 mb-6">
+          <div class="flex justify-between items-center">
+            <span class="font-bold">Tạm tính:</span>
+            <span id="subtotal" class="font-bold text-lg">0 VNĐ</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="font-bold">Phí vận chuyển:</span>
+            <span class="font-bold text-lg text-green-600">MIỄN PHÍ</span>
+          </div>
+          <div class="border-t-4 border-black pt-4 flex justify-between items-center">
+            <span class="font-headline font-black text-xl uppercase">Tổng:</span>
+            <span id="total" class="font-headline font-black text-2xl md:text-3xl text-primary">0 VNĐ</span>
+          </div>
+        </div>
+
+        <button onclick="checkout()" class="w-full bg-accent text-white py-4 border-4 border-black font-headline font-bold uppercase shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all mb-4">
+          <span class="material-symbols-outlined inline-block align-middle">payment</span>
+          <span class="inline-block align-middle ml-2">Thanh Toán</span>
+        </button>
+
+        <button onclick="clearAllCart()" class="w-full bg-black text-white py-3 border-4 border-black font-headline font-bold uppercase text-sm hover:bg-red-600 transition-colors">
+          Xóa Tất Cả
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// Check if user is logged in
+(async function() {
+  if (!isLoggedIn()) {
+    alert('Vui lòng đăng nhập để xem giỏ hàng!');
+    window.location.href = '/login';
+    return;
+  }
+
+  await loadCart();
+})();
+
+async function loadCart() {
+  const cart = await getCart();
+  const cartItemsContainer = document.getElementById('cartItems');
+  const emptyCart = document.getElementById('emptyCart');
+  const orderSummary = document.getElementById('orderSummary');
+
+  if (cart.length === 0) {
+    cartItemsContainer.classList.add('hidden');
+    emptyCart.classList.remove('hidden');
+    orderSummary.classList.add('hidden');
+    return;
+  }
+
+  cartItemsContainer.classList.remove('hidden');
+  emptyCart.classList.add('hidden');
+  orderSummary.classList.remove('hidden');
+
+  let subtotal = 0;
+
+  cartItemsContainer.innerHTML = cart.map(item => {
+    const itemTotal = item.product.price * item.quantity;
+    subtotal += itemTotal;
+
+    return `
+      <div class="bg-white border-4 border-black shadow-[6px_6px_0px_0px_rgba(164,0,164,1)] overflow-hidden">
+        <div class="flex flex-col sm:flex-row gap-4 p-4">
+          <!-- Product Image -->
+          <div class="w-full sm:w-32 h-32 border-4 border-black bg-surface flex-shrink-0">
+            <img src="${item.product.image}" alt="${item.product.name}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/200x200/e2edc4/000000?text=NO+IMAGE'"/>
+          </div>
+
+          <!-- Product Info -->
+          <div class="flex-1 flex flex-col">
+            <h3 class="font-headline font-bold text-lg md:text-xl uppercase mb-2">${item.product.name}</h3>
+            <p class="text-sm text-gray-600 mb-2 line-clamp-2">${item.product.description || 'Không có mô tả'}</p>
+            <div class="mt-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <!-- Quantity Controls -->
+              <div class="flex items-center gap-2">
+                <button onclick="updateQuantity('${item.productId}', ${item.quantity - 1})" class="w-10 h-10 bg-black text-white border-4 border-black font-bold text-xl hover:bg-primary transition-colors">-</button>
+                <span class="w-16 text-center font-bold text-xl">${item.quantity}</span>
+                <button onclick="updateQuantity('${item.productId}', ${item.quantity + 1})" class="w-10 h-10 bg-black text-white border-4 border-black font-bold text-xl hover:bg-primary transition-colors">+</button>
+              </div>
+
+              <!-- Price & Remove -->
+              <div class="flex items-center justify-between sm:justify-end gap-4">
+                <div class="text-right">
+                  <div class="font-headline font-black text-xl md:text-2xl text-primary">${itemTotal.toLocaleString('vi-VN')} VNĐ</div>
+                  <div class="text-xs text-gray-600">${item.product.price.toLocaleString('vi-VN')} VNĐ / sản phẩm</div>
+                </div>
+                <button onclick="removeItem('${item.productId}')" class="w-10 h-10 bg-red-600 text-white border-4 border-black hover:bg-red-700 transition-colors">
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Update summary
+  document.getElementById('subtotal').textContent = subtotal.toLocaleString('vi-VN') + ' VNĐ';
+  document.getElementById('total').textContent = subtotal.toLocaleString('vi-VN') + ' VNĐ';
+}
+
+async function updateQuantity(productId, newQuantity) {
+  if (newQuantity <= 0) {
+    await removeItem(productId);
+    return;
+  }
+
+  const result = await updateCartQuantity(productId, newQuantity);
+  if (result.success) {
+    await loadCart();
+  } else {
+    alert(result.error || 'Không thể cập nhật số lượng!');
+  }
+}
+
+async function removeItem(productId) {
+  if (!confirm('Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+    return;
+  }
+
+  const result = await removeFromCart(productId);
+  if (result.success) {
+    await loadCart();
+  } else {
+    alert(result.error || 'Không thể xóa sản phẩm!');
+  }
+}
+
+async function clearAllCart() {
+  if (!confirm('Bạn có chắc muốn xóa tất cả sản phẩm trong giỏ hàng?')) {
+    return;
+  }
+
+  try {
+    const response = await fetch('http://localhost:3000/api/cart', {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      await updateCartCount();
+      await loadCart();
+    } else {
+      alert(data.error || 'Không thể xóa giỏ hàng!');
+    }
+  } catch (error) {
+    alert('Lỗi kết nối!');
+  }
+}
+
+function checkout() {
+  alert('Tính năng thanh toán đang được phát triển!\n\nSẽ sớm có các phương thức thanh toán:\n- Chuyển khoản ngân hàng\n- Ví điện tử\n- COD (Thanh toán khi nhận hàng)');
+}
+</script>
+</body>
+</html>
