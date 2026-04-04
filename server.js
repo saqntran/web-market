@@ -6,8 +6,18 @@ const jwt = require('jsonwebtoken');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 const fs = require('fs');
+const http = require('http');
+const socketIO = require('socket.io');
 
 const app = express();
+const server = http.createServer(app);
+const io = socketIO(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"]
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = 'neobrutal-secret-2024';
 const DB_FILE = path.join(__dirname, 'database.json');
@@ -23,13 +33,20 @@ app.use(express.static(__dirname));
 function readDB() {
   try {
     if (!fs.existsSync(DB_FILE)) {
-      const initialData = { users: [], products: [], cart: [] };
+      const initialData = { users: [], products: [], cart: [], orders: [], messages: [], conversations: [] };
       fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
       return initialData;
     }
-    return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    const data = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    // Ensure all required arrays exist
+    if (!data.messages) data.messages = [];
+    if (!data.conversations) data.conversations = [];
+    if (!data.cart) data.cart = [];
+    if (!data.orders) data.orders = [];
+    return data;
   } catch (error) {
-    return { users: [], products: [], cart: [] };
+    console.error('Database read error:', error);
+    return { users: [], products: [], cart: [], orders: [], messages: [], conversations: [] };
   }
 }
 
@@ -250,6 +267,133 @@ app.delete('/api/cart', auth, (req, res) => {
   res.json({ success: true });
 });
 
+// ============ CHAT ROUTES ============
+
+// Get conversations
+app.get('/api/conversations', auth, (req, res) => {
+  const db = readDB();
+  const conversations = db.conversations.filter(c => 
+    c.buyerId === req.user.id || c.sellerId === req.user.id
+  ).map(conv => {
+    const otherUserId = conv.buyerId === req.user.id ? conv.sellerId : conv.buyerId;
+    const otherUser = db.users.find(u => u.id === otherUserId);
+    const product = db.products.find(p => p.id === conv.productId);
+    const lastMessage = db.messages
+      .filter(m => m.conversationId === conv.id)
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+    
+    return {
+      ...conv,
+      otherUser: otherUser ? { id: otherUser.id, name: otherUser.name, email: otherUser.email } : null,
+      product: product ? { id: product.id, name: product.name, image: product.image } : null,
+      lastMessage: lastMessage || null,
+      unreadCount: db.messages.filter(m => 
+        m.conversationId === conv.id && 
+        m.receiverId === req.user.id && 
+        !m.read
+      ).length
+    };
+  });
+  
+  res.json(conversations);
+});
+
+// Get or create conversation
+app.post('/api/conversations', auth, (req, res) => {
+  const db = readDB();
+  const { sellerId, productId } = req.body;
+  
+  // Check if conversation exists
+  let conversation = db.conversations.find(c => 
+    c.buyerId === req.user.id && 
+    c.sellerId === sellerId && 
+    c.productId === productId
+  );
+  
+  if (!conversation) {
+    conversation = {
+      id: Date.now().toString(),
+      buyerId: req.user.id,
+      sellerId,
+      productId,
+      createdAt: new Date().toISOString()
+    };
+    db.conversations.push(conversation);
+    writeDB(db);
+  }
+  
+  res.json({ success: true, conversation });
+});
+
+// Get messages
+app.get('/api/messages/:conversationId', auth, (req, res) => {
+  const db = readDB();
+  const conversation = db.conversations.find(c => c.id === req.params.conversationId);
+  
+  if (!conversation) {
+    return res.status(404).json({ error: 'Conversation not found' });
+  }
+  
+  if (conversation.buyerId !== req.user.id && conversation.sellerId !== req.user.id) {
+    return res.status(403).json({ error: 'Not authorized' });
+  }
+  
+  const messages = db.messages
+    .filter(m => m.conversationId === req.params.conversationId)
+    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+  
+  res.json(messages);
+});
+
+// Send message
+app.post('/api/messages', auth, (req, res) => {
+  const db = readDB();
+  const { conversationId, content } = req.body;
+  
+  const conversation = db.conversations.find(c => c.id === conversationId);
+  if (!conversation) {
+    return res.status(404).json({ error: 'Conversation not found' });
+  }
+  
+  if (conversation.buyerId !== req.user.id && conversation.sellerId !== req.user.id) {
+    return res.status(403).json({ error: 'Not authorized' });
+  }
+  
+  const receiverId = conversation.buyerId === req.user.id ? conversation.sellerId : conversation.buyerId;
+  
+  const message = {
+    id: Date.now().toString(),
+    conversationId,
+    senderId: req.user.id,
+    receiverId,
+    content,
+    read: false,
+    createdAt: new Date().toISOString()
+  };
+  
+  db.messages.push(message);
+  writeDB(db);
+  
+  // Emit to socket
+  io.to(conversationId).emit('new_message', message);
+  
+  res.json({ success: true, message });
+});
+
+// Mark messages as read
+app.put('/api/messages/:conversationId/read', auth, (req, res) => {
+  const db = readDB();
+  const messages = db.messages.filter(m => 
+    m.conversationId === req.params.conversationId && 
+    m.receiverId === req.user.id
+  );
+  
+  messages.forEach(m => m.read = true);
+  writeDB(db);
+  
+  res.json({ success: true });
+});
+
 // ============ STATS ============
 
 app.get('/api/stats', (req, res) => {
@@ -268,6 +412,10 @@ app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'login.html'))
 app.get('/register', (req, res) => res.sendFile(path.join(__dirname, 'register.html')));
 app.get('/seller-dashboard', (req, res) => res.sendFile(path.join(__dirname, 'seller-dashboard.html')));
 app.get('/cart', (req, res) => res.sendFile(path.join(__dirname, 'cart.html')));
+app.get('/chat', (req, res) => res.sendFile(path.join(__dirname, 'chat.html')));
+app.get('/chat-simple', (req, res) => res.sendFile(path.join(__dirname, 'chat-simple.html')));
+app.get('/test-chat', (req, res) => res.sendFile(path.join(__dirname, 'test-chat.html')));
+app.get('/chat/:userId', (req, res) => res.sendFile(path.join(__dirname, 'chat.html')));
 
 // Error handlers
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
@@ -276,26 +424,62 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error' });
 });
 
+// ============ SOCKET.IO ============
+
+io.on('connection', (socket) => {
+  console.log('User connected:', socket.id);
+  
+  // Join conversation room
+  socket.on('join_conversation', (conversationId) => {
+    socket.join(conversationId);
+    console.log(`User ${socket.id} joined conversation ${conversationId}`);
+  });
+  
+  // Leave conversation room
+  socket.on('leave_conversation', (conversationId) => {
+    socket.leave(conversationId);
+    console.log(`User ${socket.id} left conversation ${conversationId}`);
+  });
+  
+  // Typing indicator
+  socket.on('typing', (data) => {
+    socket.to(data.conversationId).emit('user_typing', data);
+  });
+  
+  socket.on('stop_typing', (data) => {
+    socket.to(data.conversationId).emit('user_stop_typing', data);
+  });
+  
+  socket.on('disconnect', () => {
+    console.log('User disconnected:', socket.id);
+  });
+});
+
 // Start server
-const server = app.listen(PORT, () => {
-  console.log(`
+if (require.main === module) {
+  console.log('🔧 Initializing server...');
+  server.listen(PORT, () => {
+    console.log(`
 ╔═══════════════════════════════════════════════╗
 ║   🚀 NEOBRUTAL MARKET - SIMPLE VERSION       ║
 ║   📍 http://localhost:${PORT}                    ║
 ║   💾 Database: database.json                 ║
 ╚═══════════════════════════════════════════════╝
   `);
-});
+  });
 
-server.on('error', (error) => {
-  if (error.code === 'EADDRINUSE') {
-    console.error(`\n❌ Port ${PORT} đang được sử dụng!`);
-    console.error('💡 Chạy: npm run kill-port\n');
-    process.exit(1);
-  }
-});
+  server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`\n❌ Port ${PORT} đang được sử dụng!`);
+      console.error('💡 Chạy: npm run kill-port\n');
+      process.exit(1);
+    }
+  });
 
-process.on('SIGINT', () => {
-  console.log('\n🛑 Stopping server...');
-  server.close(() => process.exit(0));
-});
+  process.on('SIGINT', () => {
+    console.log('\n🛑 Stopping server...');
+    server.close(() => process.exit(0));
+  });
+} else {
+  console.log('⚠️ server.js is being required as a module');
+}

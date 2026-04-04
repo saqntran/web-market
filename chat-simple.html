@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chat Simple | Neobrutal Market</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        surface: "#f2fbd7",
+        primary: "#a400a4",
+        secondary: "#080cff",
+        background: "#f2fbd7",
+        accent: "#ff6b35"
+      },
+      borderRadius: { none: "0px", DEFAULT: "0px" },
+      fontFamily: {
+        headline: ["Poppins", "sans-serif"],
+        body: ["Inter", "sans-serif"]
+      }
+    }
+  }
+}
+</script>
+<style>
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+</style>
+</head>
+<body class="bg-background font-body p-4">
+<script src="api.js"></script>
+
+<div class="max-w-4xl mx-auto">
+  <!-- Header -->
+  <div class="bg-white border-4 border-black p-4 mb-4 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+    <h1 class="text-3xl font-black font-headline uppercase">Chat Test</h1>
+    <p id="status" class="text-sm mt-2">Đang kết nối...</p>
+  </div>
+
+  <!-- Conversations -->
+  <div class="bg-white border-4 border-black p-4 mb-4 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+    <h2 class="text-xl font-bold mb-4">Cuộc trò chuyện</h2>
+    <div id="conversations">Loading...</div>
+  </div>
+
+  <!-- Messages -->
+  <div class="bg-white border-4 border-black p-4 mb-4 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+    <h2 class="text-xl font-bold mb-4">Tin nhắn</h2>
+    <div id="messages" class="space-y-2 mb-4 max-h-96 overflow-y-auto">
+      <!-- Messages here -->
+    </div>
+    
+    <form id="messageForm" class="flex gap-2">
+      <input 
+        type="text" 
+        id="messageInput" 
+        placeholder="Nhập tin nhắn..." 
+        class="flex-1 border-4 border-black p-2"
+      />
+      <button type="submit" class="bg-primary text-white px-4 py-2 border-4 border-black font-bold">
+        Gửi
+      </button>
+    </form>
+  </div>
+
+  <!-- Debug Log -->
+  <div class="bg-black text-white border-4 border-black p-4 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+    <h2 class="text-xl font-bold mb-4">Debug Log</h2>
+    <div id="log" class="text-xs font-mono space-y-1 max-h-48 overflow-y-auto"></div>
+  </div>
+</div>
+
+<script>
+let socket;
+let currentConversation = null;
+let currentUser = null;
+
+function log(msg, type = 'info') {
+  const logDiv = document.getElementById('log');
+  const time = new Date().toLocaleTimeString();
+  const color = type === 'error' ? 'text-red-400' : type === 'success' ? 'text-green-400' : 'text-blue-400';
+  logDiv.innerHTML += `<div class="${color}">[${time}] ${msg}</div>`;
+  logDiv.scrollTop = logDiv.scrollHeight;
+}
+
+async function init() {
+  log('Initializing...', 'info');
+  
+  // Check login
+  if (!isLoggedIn()) {
+    log('Not logged in!', 'error');
+    document.getElementById('status').textContent = '❌ Chưa đăng nhập';
+    alert('Vui lòng đăng nhập!');
+    window.location.href = '/login';
+    return;
+  }
+  
+  log('Getting current user...', 'info');
+  currentUser = await getCurrentUser();
+  log(`Logged in as: ${currentUser.name} (${currentUser.userType})`, 'success');
+  
+  // Connect socket
+  log('Connecting to socket...', 'info');
+  socket = io('http://localhost:3000');
+  
+  socket.on('connect', () => {
+    log('Socket connected: ' + socket.id, 'success');
+    document.getElementById('status').textContent = '✅ Đã kết nối';
+  });
+  
+  socket.on('disconnect', () => {
+    log('Socket disconnected', 'error');
+    document.getElementById('status').textContent = '❌ Mất kết nối';
+  });
+  
+  socket.on('connect_error', (error) => {
+    log('Socket error: ' + error.message, 'error');
+  });
+  
+  socket.on('new_message', (message) => {
+    log('New message received', 'success');
+    if (currentConversation && message.conversationId === currentConversation.id) {
+      appendMessage(message);
+    }
+  });
+  
+  // Load conversations
+  await loadConversations();
+}
+
+async function loadConversations() {
+  log('Loading conversations...', 'info');
+  try {
+    const response = await fetch('http://localhost:3000/api/conversations', {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    
+    const conversations = await response.json();
+    log(`Loaded ${conversations.length} conversations`, 'success');
+    
+    const container = document.getElementById('conversations');
+    
+    if (conversations.length === 0) {
+      container.innerHTML = '<p class="text-gray-600">Chưa có cuộc trò chuyện nào</p>';
+      return;
+    }
+    
+    container.innerHTML = conversations.map(conv => `
+      <div class="border-2 border-black p-3 mb-2 cursor-pointer hover:bg-surface" onclick="openConversation('${conv.id}')">
+        <div class="font-bold">${conv.otherUser?.name || 'Unknown'}</div>
+        <div class="text-sm text-gray-600">${conv.product?.name || 'Product'}</div>
+        ${conv.unreadCount > 0 ? `<span class="text-xs bg-red-500 text-white px-2 py-1">${conv.unreadCount} mới</span>` : ''}
+      </div>
+    `).join('');
+    
+  } catch (error) {
+    log('Error loading conversations: ' + error.message, 'error');
+    document.getElementById('conversations').innerHTML = '<p class="text-red-600">Lỗi: ' + error.message + '</p>';
+  }
+}
+
+async function openConversation(conversationId) {
+  log(`Opening conversation: ${conversationId}`, 'info');
+  
+  try {
+    const response = await fetch('http://localhost:3000/api/conversations', {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    });
+    const conversations = await response.json();
+    currentConversation = conversations.find(c => c.id === conversationId);
+    
+    if (!currentConversation) {
+      log('Conversation not found', 'error');
+      return;
+    }
+    
+    log('Conversation opened', 'success');
+    
+    // Join room
+    socket.emit('join_conversation', conversationId);
+    log('Joined room: ' + conversationId, 'info');
+    
+    // Load messages
+    await loadMessages(conversationId);
+    
+  } catch (error) {
+    log('Error opening conversation: ' + error.message, 'error');
+  }
+}
+
+async function loadMessages(conversationId) {
+  log('Loading messages...', 'info');
+  try {
+    const response = await fetch(`http://localhost:3000/api/messages/${conversationId}`, {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    });
+    const messages = await response.json();
+    
+    log(`Loaded ${messages.length} messages`, 'success');
+    
+    const container = document.getElementById('messages');
+    container.innerHTML = messages.map(msg => createMessageHTML(msg)).join('');
+    container.scrollTop = container.scrollHeight;
+    
+  } catch (error) {
+    log('Error loading messages: ' + error.message, 'error');
+  }
+}
+
+function createMessageHTML(message) {
+  const isMine = message.senderId === currentUser.id;
+  return `
+    <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+      <div class="${isMine ? 'bg-primary text-white' : 'bg-gray-200'} border-2 border-black p-2 max-w-xs">
+        <p>${message.content}</p>
+        <p class="text-xs opacity-70 mt-1">${new Date(message.createdAt).toLocaleTimeString()}</p>
+      </div>
+    </div>
+  `;
+}
+
+function appendMessage(message) {
+  const container = document.getElementById('messages');
+  container.innerHTML += createMessageHTML(message);
+  container.scrollTop = container.scrollHeight;
+}
+
+// Message form
+document.getElementById('messageForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = document.getElementById('messageInput');
+  const content = input.value.trim();
+  
+  if (!content || !currentConversation) {
+    log('No content or conversation', 'error');
+    return;
+  }
+  
+  log('Sending message...', 'info');
+  
+  try {
+    const response = await fetch('http://localhost:3000/api/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      },
+      body: JSON.stringify({
+        conversationId: currentConversation.id,
+        content
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    
+    log('Message sent', 'success');
+    input.value = '';
+    
+  } catch (error) {
+    log('Error sending message: ' + error.message, 'error');
+  }
+});
+
+// Start
+init();
+</script>
+</body>
+</html>

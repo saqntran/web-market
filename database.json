@@ -64,6 +64,45 @@
       "createdAt": "2026-04-04T13:35:23.234Z"
     }
   ],
-  "cart": [],
-  "orders": []
+  "cart": [
+    {
+      "id": "1775313071252",
+      "userId": "1775308473175joealg9q7",
+      "productId": "1775309723234",
+      "quantity": 1,
+      "createdAt": "2026-04-04T14:31:11.252Z"
+    }
+  ],
+  "orders": [],
+  "messages": [
+    {
+      "id": "1775317522663",
+      "conversationId": "1775317522584",
+      "senderId": "1775308473175joealg9q7",
+      "senderName": "Người dùng",
+      "receiverId": "1775309298091",
+      "content": "Xin chào! Tôi quan tâm đến sản phẩm \"AK12 - Cỡ đạn 5.45x39mm\". Bạn có thể cho tôi biết thêm thông tin không?",
+      "read": true,
+      "createdAt": "2026-04-04T15:45:22.663Z"
+    },
+    {
+      "id": "1775317529621",
+      "conversationId": "1775317522584",
+      "senderId": "1775308473175joealg9q7",
+      "senderName": "Người dùng",
+      "receiverId": "1775309298091",
+      "content": "còn hàng không",
+      "read": true,
+      "createdAt": "2026-04-04T15:45:29.621Z"
+    }
+  ],
+  "conversations": [
+    {
+      "id": "1775317522584",
+      "buyerId": "1775308473175joealg9q7",
+      "sellerId": "1775309298091",
+      "productId": "1775309723234",
+      "createdAt": "2026-04-04T15:45:22.584Z"
+    }
+  ]
 }
