@@ -1,11 +1,11 @@
 {
   "name": "neobrutal-market-simple",
   "version": "2.0.0",
-  "description": "Simple Neobrutal marketplace",
-  "main": "server-simple.js",
+  "description": "Simple Neobrutal marketplace with chat",
+  "main": "server-chat.js",
   "scripts": {
-    "start": "node server-simple.js",
-    "dev": "nodemon server-simple.js",
+    "start": "node server-chat.js",
+    "dev": "nodemon server-chat.js",
     "kill": "node kill-port.js 3000"
   },
   "dependencies": {
